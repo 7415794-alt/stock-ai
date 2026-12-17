@@ -2,9 +2,8 @@
 name: 지수 확률
 
 on:
-  schedule:
-    - cron: "50 21 * * 0-4"   # 21:50 UTC = 한국시간 월~금 오전 6시 50분
-    - cron: "20 23 * * 0-4"   # 한국시간 오전 8시 20분 (앞 실행이 늦거나 실패했을 때 한 번 더)
+  # 정해진 시각 실행은 Cloudflare 워커 stocksignals-cron(cron_worker.js)이 workflow_dispatch로 시작함.
+  # GitHub 예약(schedule)은 몇 시간씩 늦거나 건너뛰고, 늦게 뜨면 워커가 시작한 계산을 취소해서 뺌.
   workflow_dispatch:
   push:
     branches: [main]

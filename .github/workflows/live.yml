@@ -3,10 +3,8 @@
 name: 장중 가격
 
 on:
-  schedule:
-    - cron: "*/20 0-6 * * 1-5"   # 08:00 UTC 전까지 = 한국시간 09:00~15:59
-    - cron: "40 6 * * 1-5"       # 한국시간 15:40 (마감 가격 한 번 더)
-    - cron: "*/20 23 * * 0-4"    # 한국시간 평일 08:00~08:40 (장 전 주목 이슈)
+  # 정해진 시각 실행은 Cloudflare 워커 stocksignals-cron(cron_worker.js)이 workflow_dispatch로 시작함.
+  # GitHub 예약(schedule)은 몇 시간씩 늦거나 건너뛰고, 늦게 뜨면 워커가 시작한 계산을 취소해서 뺌.
   workflow_dispatch:
   push:
     branches: [main]
