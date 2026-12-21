@@ -41,3 +41,28 @@ jobs:
           git add index.json
           git commit -q -m "지수 확률 $(date -u +%FT%H:%M)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" idx
+      - name: 오전 8시 전 봇 매수 종목 확정
+        # 06:50 KST 계산 뒤에만 1일 대기 종목을 다시 고름. 08:20 KST 재실행은 이미 잠근 종목을 덮어쓰지 않음.
+        run: |
+          [ -f out/index.json ] || { echo "이번에는 계산 안 함"; exit 0; }
+          if [ "$(TZ=Asia/Seoul date +%H)" -ge 8 ]; then
+            echo "오전 8시 이후라 이미 확정된 매수 종목을 바꾸지 않음"
+            exit 0
+          fi
+          git clone --depth 1 --single-branch --branch data "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data_out
+          cp out/index.json data_out/app/idx.json
+          python bots.py morning data_out
+          rm -f data_out/app/idx.json
+          cd data_out
+          if [ -z "$(git status --porcelain app/bots.json)" ]; then
+            echo "아침 봇 매수 종목 변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add app/bots.json
+          git commit -q -m "아침 봇 매수 종목 확정 $(TZ=Asia/Seoul date +%F)"
+          if ! git push origin data; then
+            git pull --rebase origin data
+            git push origin data
+          fi
