@@ -67,9 +67,40 @@ jobs:
           name: part-${{ matrix.part }}
           path: parts/
 
-  merge:  # 전 종목 지표를 모아 통합 모델 학습 + 순위 파일 만들기
+  train:  # 기간별 통합 모델 학습 (1·5·20일을 동시에)
     needs: build
-    if: always()
+    if: ${{ !cancelled() }}   # 조각 일부가 실패해도 남은 자료로 학습
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        h: [1, 5, 20]
+    steps:
+      - uses: actions/checkout@v4   # 계산 코드는 비공개 저장소(stock-ai-code)에서 읽어 옴
+        with:
+          repository: 7415794-alt/stock-ai-code
+          token: ${{ secrets.CODE_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts/
+      - run: python rank_build.py train ${{ matrix.h }}
+        env:
+          DART_KEY: ${{ secrets.DART_KEY }}   # 1일·5일 학습의 공시 재료. 20일은 쓰지 않음
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trained-h-${{ matrix.h }}
+          path: trained/h-${{ matrix.h }}
+
+  merge:  # 학습된 기간 모델을 모아 순위 파일 만들기
+    needs: [build, train]
+    if: ${{ !cancelled() && needs.train.result == 'success' }}   # 기간 학습이 모두 끝나야 합침
     runs-on: ubuntu-latest
     timeout-minutes: 340  # 최대 6시간까지 가능. 3시간에 걸려 이틀 멈춘 적 있어 늘림
     steps:
@@ -89,7 +120,12 @@ jobs:
           path: .
       - uses: actions/download-artifact@v4
         with:
+          pattern: part-*
           path: parts/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: trained-h-*
+          path: trained
       - run: python rank_build.py merge
         env:
           DART_KEY: ${{ secrets.DART_KEY }}   # 전자공시(OpenDART) 키: 최근 실적 공시·재무를 받아 AI 재료로 씀 (없으면 저장된 기록만)
