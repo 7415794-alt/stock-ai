@@ -1,6 +1,5 @@
-# 장중(평일 오전 9시~오후 4시) 20분마다 전 종목 현재가와 🔥 오늘 이슈를 모아 'live' 브랜치에 저장합니다.
-# 장 시작 전(오전 8시대)에는 밤사이 뉴스로 '장 전 주목 이슈'만 만듭니다.
-name: 장중 가격
+# 평일 장 시작 전(오전 8시대)에 그날의 확률을 완성해 'live' 브랜치에 저장합니다. 9시가 넘으면 아무것도 하지 않습니다.
+name: 아침 확률
 
 on:
   # 정해진 시각 실행은 Cloudflare 워커 stocksignals-cron(cron_worker.js)이 workflow_dispatch로 시작함.
@@ -29,17 +28,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests pywebpush
+      - run: pip install requests
       - run: python live_build.py
-        env:
-          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}   # 휴대폰 알림 서명 키
-          PUSH_KEY: ${{ secrets.PUSH_KEY }}             # 알림 서버(구독 목록) 열쇠
       - name: live 브랜치에 저장
         run: |
+          [ -f out/live.json ] || { echo "이번에는 저장할 것 없음"; exit 0; }
           cd out
           git init -q -b live
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -A
-          git commit -q -m "장중 가격·이슈 $(date -u +%FT%H:%M)"
+          git add live.json
+          git commit -q -m "아침 확률 $(date -u +%FT%H:%M)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live
