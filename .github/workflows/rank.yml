@@ -191,6 +191,7 @@ jobs:
           key: state-${{ github.run_id }}
           restore-keys: state-
       - run: python price_build.py   # 앱에 보여 줄 금융위원회 공공데이터 종가 (열쇠가 없으면 건너뜀)
+        continue-on-error: true   # 종가가 없어도 순위 계산은 계속
         env:
           DATA_KEY: ${{ secrets.DATA_KEY }}   # 공공데이터포털 인증키
       - run: python rank_build.py merge
