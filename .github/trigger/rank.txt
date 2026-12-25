@@ -1,1 +1,1 @@
-2026-12-25 02:10 UTC amount-exp parallel fix merged PR28 rerun
+2026-12-25 21:53 KST amt-fin-fast rerun
