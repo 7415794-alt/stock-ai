@@ -1,1 +1,1 @@
-2026-12-28 09:55 KST pledge parser v3 rerun
+2026-12-28T02:24:14Z
