@@ -1,0 +1,48 @@
+{
+ "src": "금융위원회·관세청, 공공데이터포털",
+ "at": "2026-12-30",
+ "series": {
+  "kofia": {
+   "rows": 3670,
+   "status": "ok"
+  },
+  "vkospi": {
+   "rows": 732,
+   "status": "ok",
+   "total": 732,
+   "latest": "20261229"
+  },
+  "kospi200": {
+   "rows": 0,
+   "status": "ok"
+  },
+  "futures": {
+   "rows": 0,
+   "status": "ok"
+  },
+  "exports": {
+   "rows": 0,
+   "status": "resultCode=99"
+  },
+  "credit_kosdaq": {
+   "total": 734,
+   "latest": "20261228"
+  },
+  "credit_kospi": {
+   "total": 734,
+   "latest": "20261228"
+  },
+  "deposit": {
+   "total": 734,
+   "latest": "20261228"
+  },
+  "forced_sell": {
+   "total": 734,
+   "latest": "20261228"
+  },
+  "unpaid": {
+   "total": 734,
+   "latest": "20261228"
+  }
+ }
+}
